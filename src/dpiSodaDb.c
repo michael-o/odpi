@@ -116,7 +116,7 @@ static int dpiSodaDb__getCollectionNames(dpiSodaDb *db, void *cursorHandle,
     void *collectionHandle;
     char *name;
 
-    while (names->numStrings < limit || limit == 0) {
+    while (names->n.numStrings < limit || limit == 0) {
 
         // get next collection from cursor
         if (dpiOci__sodaCollGetNext(db->conn, cursorHandle, &collectionHandle,

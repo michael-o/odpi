@@ -809,15 +809,15 @@ struct dpiStringList {
     union {
         uint32_t numStrings;
         uint32_t numNames;
-    };
+    } n;
     union {
         const char **strings;
         const char **names;
-    };
+    } p;
     union {
         uint32_t *stringLengths;
         uint32_t *nameLengths;
-    };
+    } l;
 };
 
 // structure used for SODA operations (find/replace/remove)

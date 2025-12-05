@@ -39,17 +39,17 @@ void dpiStringList__free(dpiStringList *list)
 {
     uint32_t i;
 
-    if (list->strings) {
-        for (i = 0; i < list->numStrings; i++)
-            dpiUtils__freeMemory((void*) list->strings[i]);
-        dpiUtils__freeMemory((void*) list->strings);
-        list->strings = NULL;
+    if (list->p.strings) {
+        for (i = 0; i < list->n.numStrings; i++)
+            dpiUtils__freeMemory((void*) list->p.strings[i]);
+        dpiUtils__freeMemory((void*) list->p.strings);
+        list->p.strings = NULL;
     }
-    if (list->stringLengths) {
-        dpiUtils__freeMemory(list->stringLengths);
-        list->stringLengths = NULL;
+    if (list->l.stringLengths) {
+        dpiUtils__freeMemory(list->l.stringLengths);
+        list->l.stringLengths = NULL;
     }
-    list->numStrings = 0;
+    list->n.numStrings = 0;
 }
 
 
@@ -67,27 +67,27 @@ int dpiStringList__addElement(dpiStringList *list, const char *value,
     char *ptr;
 
     // allocate more space in the array, if needed
-    if (*numStringsAllocated <= list->numStrings) {
+    if (*numStringsAllocated <= list->n.numStrings) {
         *numStringsAllocated += 64;
         if (dpiUtils__allocateMemory(*numStringsAllocated, sizeof(uint32_t), 0,
                 "allocate lengths array", (void**) &tempStringLengths,
                 error) < 0)
             return DPI_FAILURE;
-        if (list->stringLengths) {
-            memcpy(tempStringLengths, list->stringLengths,
-                    list->numStrings * sizeof(uint32_t));
-            dpiUtils__freeMemory(list->stringLengths);
+        if (list->l.stringLengths) {
+            memcpy(tempStringLengths, list->l.stringLengths,
+                    list->n.numStrings * sizeof(uint32_t));
+            dpiUtils__freeMemory(list->l.stringLengths);
         }
-        list->stringLengths = tempStringLengths;
+        list->l.stringLengths = tempStringLengths;
         if (dpiUtils__allocateMemory(*numStringsAllocated, sizeof(char*), 0,
                 "allocate strings array", (void**) &tempStrings, error) < 0)
             return DPI_FAILURE;
-        if (list->strings) {
-            memcpy(tempStrings, list->strings,
-                    list->numStrings * sizeof(char*));
-            dpiUtils__freeMemory((void*) list->strings);
+        if (list->p.strings) {
+            memcpy(tempStrings, list->p.strings,
+                    list->n.numStrings * sizeof(char*));
+            dpiUtils__freeMemory((void*) list->p.strings);
         }
-        list->strings = (const char**) tempStrings;
+        list->p.strings = (const char**) tempStrings;
     }
 
     // add a copy of the string to the list
@@ -95,9 +95,9 @@ int dpiStringList__addElement(dpiStringList *list, const char *value,
             (void**) &ptr, error) < 0)
         return DPI_FAILURE;
     memcpy(ptr, value, valueLength);
-    list->strings[list->numStrings] = ptr;
-    list->stringLengths[list->numStrings] = valueLength;
-    list->numStrings++;
+    list->p.strings[list->n.numStrings] = ptr;
+    list->l.stringLengths[list->n.numStrings] = valueLength;
+    list->n.numStrings++;
 
     return DPI_SUCCESS;
 }
